@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANC Insurance — Design System Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--color-background);
+      color: var(--color-foreground);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+    }
+
+    /* Top Preview Banner */
+    .hero {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 40px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--color-muted-foreground);
+      font-size: 15px;
+      max-width: 680px;
+    }
+
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      margin: 0 0 20px;
+      color: var(--color-muted-foreground);
+      font-size: 14px;
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .swatch-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .swatch-color {
+      height: 76px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .swatch-meta {
+      padding: 12px;
+    }
+
+    .swatch-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .swatch-var {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-muted-foreground);
+    }
+
+    /* Typography Panel */
+    .surface-box {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .type-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .type-row:first-child {
+      padding-top: 0;
+    }
+
+    .type-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-muted-foreground);
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 150ms ease;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--color-secondary);
+      color: var(--color-on-secondary);
+    }
+    .btn-secondary:hover {
+      background: #E2E8F0;
+    }
+
+    .btn-outline {
+      background: var(--color-card);
+      color: var(--color-foreground);
+      border-color: var(--color-border);
+    }
+    .btn-outline:hover {
+      background: var(--color-muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-muted-foreground);
+    }
+    .btn-ghost:hover {
+      background: var(--color-muted);
+      color: var(--color-foreground);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-teal {
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      border: 1px solid #CCFBF1;
+    }
+
+    .badge-emerald {
+      background: var(--color-accent-soft);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .badge-neutral {
+      background: var(--color-muted);
+      color: var(--color-muted-foreground);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .input {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-input);
+      background: var(--color-card);
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--color-foreground);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .input:focus {
+      border-color: var(--color-ring);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Realistic Component Preview: Stepper */
+    .stepper-bar {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .step-done {
+      background: var(--color-accent-soft);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .step-active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    .step-pending {
+      background: var(--color-muted);
+      color: var(--color-muted-foreground);
+    }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Realistic Component Preview: PlanCard */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .plan-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .plan-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plan-card.selected {
+      border: 1.5px solid var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .plan-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-title {
+      margin: 6px 0 2px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .plan-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-muted-foreground);
+    }
+
+    .coverage-box {
+      background: var(--color-background);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .coverage-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .coverage-row span:first-child {
+      color: var(--color-muted-foreground);
+    }
+
+    .coverage-row span:last-child {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plan-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price-label {
+      font-size: 12px;
+      color: var(--color-muted-foreground);
+    }
+
+    .price-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-primary);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-unit {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-muted-foreground);
+    }
+
+    @media (max-width: 640px) {
+      .type-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero Summary -->
+    <div class="hero">
+      <div class="hero-eyebrow">ANC Insurance · Design System v1</div>
+      <h1>Light Minimal · Calm Teal &amp; Emerald</h1>
+      <p>
+        แนวทางออกแบบสำหรับ E-Commerce ประกันภัยออนไลน์ เน้นความโปร่งสะอาดตา อ่านง่าย ลดความซับซ้อนของข้อมูลกรมธรรม์
+        ใช้สี Teal 700 (<code>#0F766E</code>) และ Emerald 600 (<code>#059669</code>) คู่กับพื้นหลังขาว-เทาจางและขอบบาง 1px
+        พร้อมฟอนต์ <strong>IBM Plex Sans Thai</strong> + <strong>IBM Plex Sans</strong> + <strong>Geist Mono</strong>
+      </p>
+    </div>
+
+    <!-- 1. Color Palette -->
+    <section class="section">
+      <h2 class="section-title">1. จานสีหลัก (Color Tokens)</h2>
+      <p class="section-desc">ผ่านเกณฑ์คอนทราสต์ WCAG AA สำหรับข้อความและปุ่มหลัก</p>
+      <div class="swatch-grid">
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-primary); color: var(--color-on-primary);">Aa 5.4:1</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Primary · #0F766E</div>
+            <div class="swatch-var">--color-primary</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-primary-soft); color: var(--color-primary);">Teal Tint</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Primary Soft · #F0FDFA</div>
+            <div class="swatch-var">--color-primary-soft</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-accent); color: var(--color-on-accent);">Verified</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Accent Emerald · #059669</div>
+            <div class="swatch-var">--color-accent</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-background); color: var(--color-foreground);">Canvas</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Background · #FAFAFA</div>
+            <div class="swatch-var">--color-background</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-card); color: var(--color-foreground);">Surface</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Card · #FFFFFF</div>
+            <div class="swatch-var">--color-card</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-foreground); color: #FFFFFF;">Heading</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Foreground · #0F172A</div>
+            <div class="swatch-var">--color-foreground</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-muted-foreground); color: #FFFFFF;">Caption</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Muted Text · #64748B</div>
+            <div class="swatch-var">--color-muted-foreground</div>
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-color" style="background: var(--color-border); color: var(--color-foreground);">1px Border</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Border · #E2E8F0</div>
+            <div class="swatch-var">--color-border</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Typography -->
+    <section class="section">
+      <h2 class="section-title">2. ระบบตัวอักษร (Typography)</h2>
+      <p class="section-desc">IBM Plex Sans Thai + IBM Plex Sans สำหรับภาษาไทย/อังกฤษ และ Geist Mono สำหรับรหัสแผน/ตัวเลข</p>
+      <div class="surface-box">
+        <div class="type-row">
+          <div class="type-label">H1 · 28px Bold</div>
+          <div style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em;">เปรียบเทียบและเลือกซื้อแผนประกันภัยออนไลน์</div>
+        </div>
+        <div class="type-row">
+          <div class="type-label">H2 · 20px SemiBold</div>
+          <div style="font-size: 20px; font-weight: 600;">ประกันสุขภาพเหมาจ่าย Health Plus Comfort</div>
+        </div>
+        <div class="type-row">
+          <div class="type-label">Body · 15px Regular</div>
+          <div style="font-size: 15px; color: var(--color-muted-foreground);">
+            คุ้มครองค่ารักษาพยาบาลผู้ป่วยใน (IPD) และอุบัติเหตุฉุกเฉิน พร้อมบริการเรียกร้องสินไหมออนไลน์ภายใน 24 ชั่วโมง
+          </div>
+        </div>
+        <div class="type-row">
+          <div class="type-label">Price · Tabular Nums</div>
+          <div class="tabular" style="font-size: 24px; font-weight: 700; color: var(--color-primary);">
+            ฿4,850 <span style="font-size: 14px; font-weight: 400; color: var(--color-muted-foreground);">/ ปี</span>
+          </div>
+        </div>
+        <div class="type-row">
+          <div class="type-label">Mono · Geist Mono</div>
+          <div class="mono" style="font-size: 13px; color: var(--color-muted-foreground);">
+            PLAN-HLT-2026-01 · ORD-20261216-8842
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. UI Controls -->
+    <section class="section">
+      <h2 class="section-title">3. ปุ่ม แบดจ์ และช่องกรอกข้อมูล (Controls)</h2>
+      <p class="section-desc">เน้นขอบบาง เส้นโฟกัสชัดเจน และระยะห่างที่กดง่าย</p>
+      <div class="controls-grid">
+        <div class="surface-box">
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 14px;">Buttons</div>
+          <div class="btn-row" style="margin-bottom: 18px;">
+            <button class="btn btn-primary">เลือกแผนนี้</button>
+            <button class="btn btn-secondary">ดูรายละเอียด</button>
+            <button class="btn btn-outline">ล้างตัวกรอง</button>
+            <button class="btn btn-ghost">ยกเลิก</button>
+          </div>
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">Badges</div>
+          <div class="btn-row">
+            <span class="badge badge-teal">สุขภาพ (Health)</span>
+            <span class="badge badge-emerald">✓ เลือกแล้ว</span>
+            <span class="badge badge-neutral">อายุ 20–60 ปี</span>
+          </div>
+        </div>
+
+        <div class="surface-box">
+          <div class="field" style="margin-bottom: 14px;">
+            <label for="demo-search">ค้นหาแผนประกัน</label>
+            <input id="demo-search" class="input" type="text" placeholder="เช่น ประกันเดินทาง, ค่ารักษาพยาบาล..." />
+          </div>
+          <div class="field">
+            <label for="demo-age">อายุผู้เอาประกัน (ปี)</label>
+            <input id="demo-age" class="input tabular" type="number" value="32" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Realistic ANC Insurance Components -->
+    <section class="section">
+      <h2 class="section-title">4. ตัวอย่างหน้าตาคอมโพเนนต์จริง (ANC Insurance Preview)</h2>
+      <p class="section-desc">จำลอง TopStepper และ PlanCard (สถานะปกติ vs สถานะที่เลือกแล้ว)</p>
+
+      <!-- TopStepper -->
+      <div class="stepper-bar">
+        <div class="brand">
+          <div class="brand-icon">✓</div>
+          <div>
+            <div style="font-size: 15px; font-weight: 700; line-height: 1.2;">ANC Insurance</div>
+            <div style="font-size: 12px; color: var(--color-muted-foreground);">ระบบเลือกซื้อประกันภัยออนไลน์</div>
+          </div>
+        </div>
+        <div class="steps">
+          <span class="step-pill step-done">
+            <span class="step-dot" style="background: var(--color-accent); color: #fff;">✓</span>
+            1. เลือกแผนประกัน
+          </span>
+          <span class="step-pill step-active">
+            <span class="step-dot" style="background: #fff; color: var(--color-primary);">2</span>
+            2. กรอกข้อมูลและสั่งซื้อ
+          </span>
+          <span class="step-pill step-pending">
+            <span class="step-dot" style="background: #fff; color: var(--color-muted-foreground);">3</span>
+            3. สรุปคำสั่งซื้อ
+          </span>
+        </div>
+      </div>
+
+      <!-- Plan Cards -->
+      <div class="plans-grid">
+        <!-- Default Card -->
+        <article class="plan-card">
+          <div>
+            <div class="plan-header-top">
+              <span class="badge badge-neutral">อุบัติเหตุ (PA)</span>
+              <span style="font-size: 12px; color: var(--color-muted-foreground); font-weight: 500;">วิริยะประกันภัย</span>
+            </div>
+            <h3 class="plan-title">PA Care Safe Plus</h3>
+            <div class="plan-code">รหัสแผน: PA-SAFE-01 · อายุ 15-65 ปี</div>
+          </div>
+          <p style="margin: 0; font-size: 14px; color: var(--color-muted-foreground);">
+            คุ้มครองอุบัติเหตุส่วนบุคคลตลอด 24 ชั่วโมงทั่วโลก พร้อมค่ารักษาพยาบาลต่อครั้ง
+          </p>
+          <div class="coverage-box">
+            <div style="font-size: 12px; font-weight: 600; color: var(--color-foreground);">ความคุ้มครองหลัก</div>
+            <div class="coverage-row">
+              <span>เสียชีวิต/สูญเสียอวัยวะ</span>
+              <span>500,000 บาท</span>
+            </div>
+            <div class="coverage-row">
+              <span>ค่ารักษาพยาบาล/ครั้ง</span>
+              <span>50,000 บาท</span>
+            </div>
+            <div class="coverage-row">
+              <span>ค่าชดเชยรายวัน (IPD)</span>
+              <span>1,000 บาท/วัน</span>
+            </div>
+          </div>
+          <div class="plan-footer">
+            <div>
+              <div class="price-label">เบี้ยเริ่มต้น</div>
+              <div class="price-value">฿1,290 <span class="price-unit">/ ปี</span></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-outline">รายละเอียด</button>
+              <button class="btn btn-primary">+ เลือกแผน</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Selected Card -->
+        <article class="plan-card selected">
+          <div>
+            <div class="plan-header-top">
+              <span class="badge badge-teal">สุขภาพ (Health)</span>
+              <span class="badge badge-emerald">✓ เลือกแผนนี้แล้ว</span>
+            </div>
+            <h3 class="plan-title">Health Essential Minimal</h3>
+            <div class="plan-code">รหัสแผน: HLT-ESS-02 · อายุ 20-60 ปี</div>
+          </div>
+          <p style="margin: 0; font-size: 14px; color: var(--color-muted-foreground);">
+            ประกันสุขภาพเหมาจ่ายไม่รวมค่าห้องส่วนเกิน เคลมง่ายผ่านโรงพยาบาลเครือข่าย
+          </p>
+          <div class="coverage-box" style="background: var(--color-primary-soft); border-color: #CCFBF1;">
+            <div style="font-size: 12px; font-weight: 600; color: var(--color-primary);">ความคุ้มครองหลัก</div>
+            <div class="coverage-row">
+              <span>ค่ารักษาพยาบาล IPD</span>
+              <span>1,000,000 บาท</span>
+            </div>
+            <div class="coverage-row">
+              <span>ค่าห้องและอาหาร</span>
+              <span>4,000 บาท/วัน</span>
+            </div>
+            <div class="coverage-row">
+              <span>ผู้ป่วยนอกฉุกเฉิน</span>
+              <span>30,000 บาท/ปี</span>
+            </div>
+          </div>
+          <div class="plan-footer">
+            <div>
+              <div class="price-label">เบี้ยสำหรับอายุ 32 ปี</div>
+              <div class="price-value">฿8,450 <span class="price-unit">/ ปี</span></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-outline">รายละเอียด</button>
+              <button class="btn btn-secondary">เลือกแล้ว ✓</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

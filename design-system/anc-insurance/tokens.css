@@ -1,0 +1,59 @@
+/* ANC Insurance Design Tokens — Light Minimal · Calm Teal & Emerald */
+/* Source of truth: design-system/anc-insurance/tokens.json */
+
+:root {
+  /* === BRAND & ACCENT === */
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-primary-soft: #F0FDFA;
+  --color-on-primary: #FFFFFF;
+
+  --color-secondary: #F1F5F9;
+  --color-on-secondary: #0F172A;
+
+  --color-accent: #059669;
+  --color-accent-soft: #ECFDF5;
+  --color-on-accent: #FFFFFF;
+
+  /* === NEUTRALS & SURFACES === */
+  --color-background: #FAFAFA;
+  --color-foreground: #0F172A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0F172A;
+  --color-muted: #F1F5F9;
+  --color-muted-foreground: #64748B;
+  --color-border: #E2E8F0;
+  --color-input: #CBD5E1;
+
+  /* === STATUS & FOCUS === */
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF;
+  --color-warning: #D97706;
+  --color-warning-soft: #FFFBEB;
+  --color-ring: #0F766E;
+
+  /* === TYPOGRAPHY === */
+  --font-heading: "IBM Plex Sans Thai", "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans Thai", "IBM Plex Sans", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* === RADII === */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* === SPACING (Spacious 3/10) === */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  /* === SHADOWS (Ultra-Clean Soft Borders) === */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+}
