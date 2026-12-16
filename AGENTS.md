@@ -1,4 +1,4 @@
-# Team & AI Development Handoff — ANC Insurance
+# AGENTS.md — ANC Insurance Development Guide
 
 เอกสารนี้จัดทำขึ้นสำหรับส่งมอบโปรเจกต์ **ANC Insurance** ให้เพื่อนร่วมทีมและ AI Coding Assistants (เช่น Antigravity, Cursor, Claude Code, Codex) ใช้ทำความเข้าใจสถาปัตยกรรม กฎทางธุรกิจ (Business Rules) ข้อควรระวัง และขั้นตอนการทำงานต่อได้ทันที
 
@@ -100,10 +100,10 @@ npm run build   # ตรวจสอบ Next.js production build
 เพื่อนร่วมทีมสามารถคัดลอก Prompt ด้านล่างไปใช้สั่ง AI ได้เลย:
 
 ### ตัวอย่างที่ 1: เพิ่มฟีเจอร์ใหม่ (Full-Stack)
-> อ่าน `HANDOFF.md` และ `frontend/AGENTS.md` ก่อน จากนั้นช่วยออกแบบและเพิ่มฟีเจอร์ [ระบุฟีเจอร์ เช่น ระบบอัปโหลดสลิปโอนเงิน / ระบบ Export PDF กรมธรรม์] โดยให้สอดคล้องกับ Schema ใน `database/init/001_schema.sql`, Backend rules ใน `backend/src/services/` และ Design System ใน `design-system/anc-insurance/MASTER.md` พร้อมเขียน Unit Test เพิ่มใน `backend/src/__tests__/` และรัน `npm run build && npm test` เพื่อยืนยันผล
+> อ่าน `AGENTS.md` และ `frontend/AGENTS.md` ก่อน จากนั้นช่วยออกแบบและเพิ่มฟีเจอร์ [ระบุฟีเจอร์ เช่น ระบบอัปโหลดสลิปโอนเงิน / ระบบ Export PDF กรมธรรม์] โดยให้สอดคล้องกับ Schema ใน `database/init/001_schema.sql`, Backend rules ใน `backend/src/services/` และ Design System ใน `design-system/anc-insurance/MASTER.md` พร้อมเขียน Unit Test เพิ่มใน `backend/src/__tests__/` และรัน `npm run build && npm test` เพื่อยืนยันผล
 
 ### ตัวอย่างที่ 2: แก้ไขหรือเพิ่มหน้า UI
-> อ่าน `HANDOFF.md`, `frontend/AGENTS.md` และ `design-system/anc-insurance/MASTER.md` ก่อน จากนั้นช่วยปรับปรุงหน้า [ระบุหน้า เช่น `/admin`] ให้รองรับ [ระบุความต้องการ] โดยใช้ component จาก `frontend/src/components/ui/` และตรวจสอบด้วย `cd frontend && npm run lint && npm run build`
+> อ่าน `AGENTS.md`, `frontend/AGENTS.md` และ `design-system/anc-insurance/MASTER.md` ก่อน จากนั้นช่วยปรับปรุงหน้า [ระบุหน้า เช่น `/admin`] ให้รองรับ [ระบุความต้องการ] โดยใช้ component จาก `frontend/src/components/ui/` และตรวจสอบด้วย `cd frontend && npm run lint && npm run build`
 
 ### ตัวอย่างที่ 3: เพิ่ม API Endpoint ใหม่
-> อ่าน `HANDOFF.md` และตัวอย่าง route ใน `backend/src/routes/` ก่อน จากนั้นสร้าง Endpoint [ระบุ Method + Path] พร้อม Zod validation, service layer, test ใน `backend/src/__tests__/`, และอัปเดต `postman/anc-insurance.postman_collection.json` ให้ด้วย
+> อ่าน `AGENTS.md` และตัวอย่าง route ใน `backend/src/routes/` ก่อน จากนั้นสร้าง Endpoint [ระบุ Method + Path] พร้อม Zod validation, service layer, test ใน `backend/src/__tests__/`, และอัปเดต `postman/anc-insurance.postman_collection.json` ให้ด้วย
