@@ -16,22 +16,37 @@ const idParamsSchema = z.object({
   id: z.string().uuid('id must be a valid UUID'),
 });
 
-const adminOrdersQuerySchema = z.object({
-  date: z
+const optionalDateParam = (fieldName: string) =>
+  z
     .string()
     .optional()
     .transform((v) =>
       v === undefined || v.trim() === '' ? undefined : v.trim(),
     )
     .refine((v) => v === undefined || parseValidDate(v) !== null, {
-      message: 'date must be a valid YYYY-MM-DD date',
-    }),
-  status: z
-    .enum(['placed_order', 'paid', 'policy_issued', 'cancelled'])
-    .optional(),
-  search: z.string().trim().max(200).optional(),
-  ...paginationFieldsSchema,
-});
+      message: `${fieldName} must be a valid YYYY-MM-DD date`,
+    });
+
+const adminOrdersQuerySchema = z
+  .object({
+    date: optionalDateParam('date'),
+    paid_from: optionalDateParam('paid_from'),
+    paid_to: optionalDateParam('paid_to'),
+    status: z
+      .enum(['placed_order', 'paid', 'policy_issued', 'cancelled'])
+      .optional(),
+    search: z.string().trim().max(200).optional(),
+    ...paginationFieldsSchema,
+  })
+  .superRefine((val, ctx) => {
+    if (val.paid_from && val.paid_to && val.paid_from > val.paid_to) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['paid_from'],
+        message: 'paid_from must not be after paid_to',
+      });
+    }
+  });
 
 const updateStatusSchema = z.object({
   status: z.enum(['paid', 'policy_issued', 'cancelled']),

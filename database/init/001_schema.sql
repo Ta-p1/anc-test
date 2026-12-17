@@ -115,6 +115,7 @@ CREATE INDEX idx_plan_premium_tiers_plan_id ON plan_premium_tiers (plan_id);
 
 CREATE INDEX idx_orders_status ON orders (status);
 CREATE INDEX idx_orders_ordered_at ON orders (ordered_at DESC);
+CREATE INDEX idx_orders_paid_at ON orders (paid_at DESC);
 
 CREATE INDEX idx_order_plans_order_id ON order_plans (order_id);
 CREATE INDEX idx_order_plans_plan_id ON order_plans (plan_id);

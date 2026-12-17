@@ -14,6 +14,8 @@ export type AdminUpdatableStatus = 'paid' | 'policy_issued' | 'cancelled';
 
 export interface AdminOrdersQueryInput {
   date?: string;
+  paid_from?: string;
+  paid_to?: string;
   status?: OrderStatus;
   search?: string;
   page: number;
@@ -171,7 +173,7 @@ export async function listAdminOrders(
   summary: OrderSummaryCounts;
   pagination: PaginationMeta;
 }> {
-  const { date, status, search, page, per_page } = query;
+  const { date, paid_from, paid_to, status, search, page, per_page } = query;
 
   const summaryConditions: string[] = [];
   const summaryParams: unknown[] = [];
@@ -180,6 +182,20 @@ export async function listAdminOrders(
     summaryParams.push(date);
     summaryConditions.push(
       `(o.ordered_at AT TIME ZONE 'Asia/Bangkok')::date = $${summaryParams.length}::date`,
+    );
+  }
+
+  if (paid_from) {
+    summaryParams.push(paid_from);
+    summaryConditions.push(
+      `o.paid_at >= (($${summaryParams.length}::date)::timestamp AT TIME ZONE 'Asia/Bangkok')`,
+    );
+  }
+
+  if (paid_to) {
+    summaryParams.push(paid_to);
+    summaryConditions.push(
+      `o.paid_at < ((($${summaryParams.length}::date + 1))::timestamp AT TIME ZONE 'Asia/Bangkok')`,
     );
   }
 

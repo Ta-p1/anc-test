@@ -203,6 +203,7 @@ erDiagram
 | `idx_plan_premium_tiers_plan_id` | `plan_premium_tiers (plan_id)` | `GET /api/plans` (กรองตาม `age` และดึงช่วงเบี้ย) และ `POST /api/orders` (คำนวณเบี้ยประกันฝั่ง Server) |
 | `idx_orders_status` | `orders (status)` | `GET /api/admin/orders` — กรองรายการตามสถานะ และนับยอดสรุปแยกตาม `status` |
 | `idx_orders_ordered_at` | `orders (ordered_at DESC)` | `GET /api/admin/orders` — เรียงลำดับคำสั่งซื้อล่าสุดและทำ Pagination |
+| `idx_orders_paid_at` | `orders (paid_at DESC)` | `GET /api/admin/orders` — กรองตามช่วงวันที่ชำระเงิน (`paid_from`, `paid_to`) แบบ Sargable Range Scan |
 | `idx_order_plans_order_id` | `order_plans (order_id)` | `GET /api/admin/orders` (นับ `plan_count`) และ `GET /api/admin/orders/:id` (ดึงแผนในคำสั่งซื้อ) |
 | `idx_order_plans_plan_id` | `order_plans (plan_id)` | รองรับการ JOIN หรือวิเคราะห์ยอดขายย้อนกลับจากฝั่ง `insurance_plans` |
 | `idx_order_insured_persons_order_plan_id` | `order_insured_persons (order_plan_id)` | `GET /api/admin/orders` (นับ `insured_count`) และ `GET /api/admin/orders/:id` (ดึงรายชื่อผู้เอาประกัน) |
@@ -334,6 +335,7 @@ CREATE INDEX idx_plan_premium_tiers_plan_id ON plan_premium_tiers (plan_id);
 
 CREATE INDEX idx_orders_status ON orders (status);
 CREATE INDEX idx_orders_ordered_at ON orders (ordered_at DESC);
+CREATE INDEX idx_orders_paid_at ON orders (paid_at DESC);
 
 CREATE INDEX idx_order_plans_order_id ON order_plans (order_id);
 CREATE INDEX idx_order_plans_plan_id ON order_plans (plan_id);

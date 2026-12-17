@@ -116,6 +116,8 @@ export async function fetchAdminOrders(
 ): Promise<AdminOrdersResponse> {
   const query = toQuery({
     date: params.date || undefined,
+    paid_from: params.paid_from || undefined,
+    paid_to: params.paid_to || undefined,
     status: params.status || undefined,
     search: params.search?.trim() || undefined,
     page: params.page,

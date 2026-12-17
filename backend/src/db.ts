@@ -51,6 +51,7 @@ export async function ensureSchema(db: DbQueryable): Promise<void> {
       ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ,
       ADD COLUMN IF NOT EXISTS policy_issued_at TIMESTAMPTZ,
-      ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ
+      ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
+    CREATE INDEX IF NOT EXISTS idx_orders_paid_at ON orders (paid_at DESC);
   `);
 }

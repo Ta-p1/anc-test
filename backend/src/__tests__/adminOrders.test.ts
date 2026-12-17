@@ -72,6 +72,80 @@ describe('Admin Orders API (/api/admin/orders)', () => {
     expect(res.body.data[0].insured_count).toBe(3);
   });
 
+  it('GET /api/admin/orders filters by payment date range (paid_from, paid_to) and rejects inverted range', async () => {
+    const appWithNoopDb = createApp({ query: vi.fn(), connect: vi.fn() });
+
+    const invalidDatesRes = await request(appWithNoopDb).get(
+      '/api/admin/orders?paid_from=2026-02-30&paid_to=not-a-date',
+    );
+    expect(invalidDatesRes.status).toBe(400);
+    expect(
+      invalidDatesRes.body.details.map((d: { field: string }) => d.field),
+    ).toEqual(expect.arrayContaining(['paid_from', 'paid_to']));
+
+    const invertedRes = await request(appWithNoopDb).get(
+      '/api/admin/orders?paid_from=2026-12-20&paid_to=2026-12-15',
+    );
+    expect(invertedRes.status).toBe(400);
+    expect(invertedRes.body.details).toEqual([
+      {
+        field: 'paid_from',
+        message: 'paid_from must not be after paid_to',
+      },
+    ]);
+
+    const capturedCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const db: DbPool = {
+      query: vi.fn(async (sql: string, params: unknown[] = []) => {
+        capturedCalls.push({ sql, params });
+        if (sql.includes('COUNT(*) FILTER')) {
+          return {
+            rows: [
+              { total: 1, placed_order: 0, paid: 1, policy_issued: 0, cancelled: 0 },
+            ],
+          };
+        }
+        if (sql.includes('SELECT COUNT(*)::int AS total FROM orders')) {
+          return { rows: [{ total: 1 }] };
+        }
+        return {
+          rows: [
+            {
+              id: ORDER_ID,
+              order_number: 'ORD-20261217-BB3344',
+              status: 'paid',
+              buyer_full_name: 'กานดา รักสุขภาพ',
+              buyer_email: 'kanda@example.com',
+              buyer_phone: '0898765432',
+              total_amount: '990.00',
+              plan_count: 1,
+              insured_count: 1,
+              ordered_at: '2026-12-15T10:00:00.000Z',
+              updated_at: '2026-12-17T03:00:00.000Z',
+              paid_at: '2026-12-17T03:00:00.000Z',
+              policy_issued_at: null,
+              cancelled_at: null,
+            },
+          ],
+        };
+      }) as DbPool['query'],
+      connect: vi.fn(),
+    };
+
+    const okRes = await request(createApp(db)).get(
+      '/api/admin/orders?paid_from=2026-12-16&paid_to=2026-12-17',
+    );
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.summary.paid).toBe(1);
+    expect(okRes.body.data).toHaveLength(1);
+
+    for (const call of capturedCalls) {
+      expect(call.sql).toContain('o.paid_at >=');
+      expect(call.sql).toContain('o.paid_at <');
+      expect(call.params.slice(0, 2)).toEqual(['2026-12-16', '2026-12-17']);
+    }
+  });
+
   it('GET /api/admin/orders/:id returns 404 when missing and full unmasked PII when found', async () => {
     const emptyDb: DbPool = {
       query: vi.fn(async () => ({ rows: [] })) as unknown as DbPool['query'],

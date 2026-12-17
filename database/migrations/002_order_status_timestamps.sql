@@ -10,4 +10,6 @@ ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS policy_issued_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
 
+CREATE INDEX IF NOT EXISTS idx_orders_paid_at ON orders (paid_at DESC);
+
 COMMIT;

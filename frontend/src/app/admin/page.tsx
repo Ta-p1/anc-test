@@ -6,11 +6,14 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  CreditCard,
   Eye,
   FileCheck2,
+  Filter,
   Loader2,
   MapPin,
   RefreshCw,
+  RotateCcw,
   Search,
   ShieldCheck,
   User,
@@ -81,6 +84,12 @@ export default function AdminOrdersPage() {
   const [dateOverride, setDateOverride] = useState<string | null>(null);
   const dateFilter = dateOverride ?? todayStr;
 
+  const [paidFrom, setPaidFrom] = useState('');
+  const [paidTo, setPaidTo] = useState('');
+  const hasInvalidPaidRange = Boolean(
+    paidFrom && paidTo && paidFrom > paidTo,
+  );
+
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL');
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebouncedValue(searchInput, 250);
@@ -124,26 +133,41 @@ export default function AdminOrdersPage() {
     () =>
       JSON.stringify({
         dateFilter,
+        paidFrom,
+        paidTo,
         statusFilter,
         debouncedSearch,
         page,
         perPage,
         refreshTick,
       }),
-    [dateFilter, statusFilter, debouncedSearch, page, perPage, refreshTick],
+    [
+      dateFilter,
+      paidFrom,
+      paidTo,
+      statusFilter,
+      debouncedSearch,
+      page,
+      perPage,
+      refreshTick,
+    ],
   );
 
-  const loading = todayStr === '' || fetchState.settledKey !== requestKey;
+  const loading =
+    !hasInvalidPaidRange &&
+    (todayStr === '' || fetchState.settledKey !== requestKey);
   const { orders, summary, pagination } = fetchState;
   const error = loading ? null : fetchState.error;
 
   useEffect(() => {
-    if (todayStr === '') return;
+    if (todayStr === '' || hasInvalidPaidRange) return;
     const controller = new AbortController();
 
     fetchAdminOrders(
       {
         date: dateFilter || undefined,
+        paid_from: paidFrom || undefined,
+        paid_to: paidTo || undefined,
         status: statusFilter === 'ALL' ? '' : statusFilter,
         search: debouncedSearch,
         page,
@@ -175,8 +199,11 @@ export default function AdminOrdersPage() {
     return () => controller.abort();
   }, [
     todayStr,
+    hasInvalidPaidRange,
     requestKey,
     dateFilter,
+    paidFrom,
+    paidTo,
     statusFilter,
     debouncedSearch,
     page,
@@ -237,6 +264,65 @@ export default function AdminOrdersPage() {
     setPage(1);
   };
 
+  const handlePaidFromChange = (value: string) => {
+    setPaidFrom(value);
+    if (value !== '' && dateOverride === null) {
+      setDateOverride('');
+    }
+    setPage(1);
+  };
+
+  const handlePaidToChange = (value: string) => {
+    setPaidTo(value);
+    if (value !== '' && dateOverride === null) {
+      setDateOverride('');
+    }
+    setPage(1);
+  };
+
+  const handleSelectPaidToday = () => {
+    if (!todayStr) return;
+    setPaidFrom(todayStr);
+    setPaidTo(todayStr);
+    if (dateOverride === null) {
+      setDateOverride('');
+    }
+    setPage(1);
+  };
+
+  const handleClearPaidRange = () => {
+    setPaidFrom('');
+    setPaidTo('');
+    setPage(1);
+  };
+
+  const handleResetAllFilters = () => {
+    setDateOverride(null);
+    setPaidFrom('');
+    setPaidTo('');
+    setStatusFilter('ALL');
+    setSearchInput('');
+    setPage(1);
+  };
+
+  const filterSummaryLabel = useMemo(() => {
+    const parts: string[] = [
+      dateFilter ? `สั่งซื้อวันที่ ${dateFilter}` : 'ทุกวันสั่งซื้อ',
+    ];
+    if (paidFrom && paidTo) {
+      parts.push(
+        paidFrom === paidTo
+          ? `ชำระวันที่ ${paidFrom}`
+          : `ชำระวันที่ ${paidFrom} ถึง ${paidTo}`,
+      );
+    } else if (paidFrom) {
+      parts.push(`ชำระตั้งแต่วันที่ ${paidFrom}`);
+    } else if (paidTo) {
+      parts.push(`ชำระถึงวันที่ ${paidTo}`);
+    }
+    return parts.join(' · ');
+  }, [dateFilter, paidFrom, paidTo]);
+
   const summaryCards: Array<{
     status: OrderStatus;
     title: string;
@@ -288,7 +374,7 @@ export default function AdminOrdersPage() {
             จัดการคำสั่งซื้อและออกกรมธรรม์รายวัน
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            ตรวจสอบการชำระเงินและดำเนินการออกกรมธรรม์ให้ลูกค้า ({dateFilter ? `ประจำวันที่ ${dateFilter}` : 'แสดงข้อมูลทุกวัน'})
+            ตรวจสอบการชำระเงินและดำเนินการออกกรมธรรม์ให้ลูกค้า ({filterSummaryLabel})
           </p>
         </div>
         <Button
@@ -343,30 +429,48 @@ export default function AdminOrdersPage() {
       {/* Filter Bar */}
       <Card className="mb-6">
         <CardContent className="space-y-4 pt-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Filter className="h-4 w-4 text-primary" />
+              <span>ตัวกรองคำสั่งซื้อ</span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleResetAllFilters}
+              className="h-8 text-xs text-muted-foreground"
+            >
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              ล้างตัวกรองทั้งหมด
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Order Date */}
+            <div className="space-y-1.5 lg:col-span-4">
               <Label htmlFor="admin-date">วันที่สั่งซื้อ</Label>
-              <div className="flex gap-1.5">
-                <div className="relative flex-1">
-                  <Input
-                    id="admin-date"
-                    type="date"
-                    value={dateFilter}
-                    onChange={(e) => {
-                      setDateOverride(e.target.value);
-                      setPage(1);
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="flex gap-1.5 pt-0.5">
+              <Input
+                id="admin-date"
+                type="date"
+                value={dateFilter}
+                onChange={(e) => {
+                  setDateOverride(e.target.value);
+                  setPage(1);
+                }}
+              />
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
                 <Button
                   type="button"
-                  variant={dateFilter === todayStr && todayStr !== '' ? 'default' : 'outline'}
+                  variant={
+                    dateFilter === todayStr && todayStr !== ''
+                      ? 'default'
+                      : 'outline'
+                  }
                   size="sm"
                   className="h-7 px-2.5 text-xs"
                   onClick={() => {
-                    setDateOverride(null);
+                    setDateOverride(todayStr);
                     setPage(1);
                   }}
                 >
@@ -388,7 +492,78 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            {/* Payment Date Range */}
+            <div className="space-y-1.5 lg:col-span-8">
+              <Label className="flex items-center gap-1.5">
+                <CreditCard className="h-3.5 w-3.5 text-primary" />
+                ช่วงวันที่ชำระเงิน
+              </Label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-12 shrink-0 text-xs text-muted-foreground sm:w-auto">
+                    ตั้งแต่
+                  </span>
+                  <Input
+                    id="admin-paid-from"
+                    aria-label="ชำระตั้งแต่วันที่"
+                    type="date"
+                    value={paidFrom}
+                    max={paidTo || undefined}
+                    onChange={(e) => handlePaidFromChange(e.target.value)}
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-12 shrink-0 text-xs text-muted-foreground sm:w-auto">
+                    ถึง
+                  </span>
+                  <Input
+                    id="admin-paid-to"
+                    aria-label="ชำระถึงวันที่"
+                    type="date"
+                    value={paidTo}
+                    min={paidFrom || undefined}
+                    onChange={(e) => handlePaidToChange(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <Button
+                  type="button"
+                  variant={
+                    paidFrom === todayStr &&
+                    paidTo === todayStr &&
+                    todayStr !== ''
+                      ? 'default'
+                      : 'outline'
+                  }
+                  size="sm"
+                  className="h-7 px-2.5 text-xs"
+                  onClick={handleSelectPaidToday}
+                >
+                  <CreditCard className="mr-1 h-3 w-3" />
+                  ชำระวันนี้
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2.5 text-xs"
+                  disabled={!paidFrom && !paidTo}
+                  onClick={handleClearPaidRange}
+                >
+                  ล้างช่วงวันชำระ
+                </Button>
+                {hasInvalidPaidRange && (
+                  <span className="text-xs font-medium text-destructive">
+                    วันเริ่มต้นต้องไม่มากกว่าวันสิ้นสุด
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-3">
+            <div className="space-y-1.5 sm:col-span-1">
               <Label>สถานะคำสั่งซื้อ</Label>
               <Select
                 value={statusFilter}
@@ -413,7 +588,7 @@ export default function AdminOrdersPage() {
               </Select>
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="admin-search">ค้นหาเลขที่คำสั่งซื้อ หรือ ชื่อผู้ซื้อ</Label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -517,7 +692,16 @@ export default function AdminOrdersPage() {
                       </span>
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      สั่งซื้อเมื่อ: {formatThaiDateTime(order.ordered_at)} ·{' '}
+                      สั่งซื้อเมื่อ: {formatThaiDateTime(order.ordered_at)}
+                      {order.paid_at && (
+                        <>
+                          {' · '}
+                          <span className="font-medium text-primary">
+                            ชำระเมื่อ: {formatThaiDateTime(order.paid_at)}
+                          </span>
+                        </>
+                      )}
+                      {' · '}
                       {order.plan_count} แผน ({order.insured_count} ผู้เอาประกัน)
                     </div>
                   </div>

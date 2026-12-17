@@ -183,6 +183,8 @@ export interface AdminOrderDetail extends OrderResponse {
 
 export interface AdminOrdersQueryParams {
   date?: string;
+  paid_from?: string;
+  paid_to?: string;
   status?: OrderStatus | '';
   search?: string;
   page?: number;
