@@ -12,11 +12,18 @@ export interface DbPool extends DbQueryable {
 }
 
 export function createPool(connectionString?: string): Pool {
+  const url =
+    connectionString ??
+    process.env.DATABASE_URL ??
+    'postgres://postgres:postgres@localhost:5432/insurance_db';
+  const useSsl =
+    url.includes('sslmode=require') ||
+    url.includes('.supabase.co') ||
+    url.includes('.supabase.com');
+
   return new Pool({
-    connectionString:
-      connectionString ??
-      process.env.DATABASE_URL ??
-      'postgres://postgres:postgres@localhost:5432/insurance_db',
+    connectionString: url,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 }
 
