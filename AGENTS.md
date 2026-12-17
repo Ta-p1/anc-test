@@ -7,25 +7,28 @@
 ## 1. เอกสารอ้างอิงหลักใน Repo (ให้ AI อ่านก่อนเริ่มงาน)
 
 - **[README.md](README.md)** — คู่มือติดตั้ง, รัน Docker/Local, โครงสร้างโปรเจกต์, Screenshots, Postman และ Deploy บน Vercel
+- **[docs/DATABASE.md](docs/DATABASE.md)** — ER Diagram, ความสัมพันธ์ 1:N และ M:N, Junction Tables, Constraints, Indexes และสคริปต์ SQL
 - **[frontend/AGENTS.md](frontend/AGENTS.md)** — กฎสำคัญของ Next.js 16 (แนะนำให้ AI อ่าน docs ใน `frontend/node_modules/next/dist/docs/` ก่อนแก้โค้ด Frontend)
 - **[design-system/anc-insurance/MASTER.md](design-system/anc-insurance/MASTER.md)** — Design System, สี, Typography และแนวทาง UI ของระบบ
 - **[postman/anc-insurance.postman_collection.json](postman/anc-insurance.postman_collection.json)** — API Collection พร้อม Test Scripts สำหรับทดสอบ Endpoint ทั้งหมด
+- **[ai-log/AI_USAGE.md](ai-log/AI_USAGE.md)** และ **[ai-log/sessions/](ai-log/sessions/)** — สรุปแนวทางการใช้ AI, ตัวอย่าง Prompt และบันทึกบทสนทนา
 
 ---
 
 ## 2. สถาปัตยกรรมระบบและจุดสำคัญ (Codebase Map)
 
-### Database (`database/init/`)
-- **`001_schema.sql`**
+### Database (`database/init/` และ `database/migrations/`)
+- **`database/init/001_schema.sql`** (สำหรับ Docker init) และ **`database/migrations/001_initial_schema.sql` + `002_order_status_timestamps.sql`** (สำหรับรัน Migration แบบ idempotent)
   - **Enums:**
     - `insurance_category`: `'PA' | 'Travel' | 'Health'`
     - `order_status`: `'placed_order' | 'paid' | 'policy_issued' | 'cancelled'`
   - **Tables (9 ตาราง):**
     - Catalog: `insurers`, `insurance_plans`, `coverages`, `plan_coverages`, `plan_premium_tiers`
     - Orders: `orders`, `insured_persons`, `order_plans`, `order_insured_persons`
-- **`002_seed.sql`** — ข้อมูลเริ่มต้น (บริษัทประกัน, ความคุ้มครอง, แผนประกัน 6 แผน, และช่วงอายุ/เบี้ยประกัน)
+- **`database/init/002_seed.sql`** และ **`database/migrations/seed.sql`** — ข้อมูลเริ่มต้น (บริษัทประกัน, ความคุ้มครอง, แผนประกัน 6 แผน, และช่วงอายุ/เบี้ยประกัน)
+- **`backend/src/db.ts`** — `createPool()` เปิดใช้ SSL อัตโนมัติสำหรับ URL ที่มี `sslmode=require` หรือ `.supabase.co` / `.supabase.com` พร้อม `ensureSchema()` สำหรับอัปเดตคอลัมน์ timestamp ของ `orders`
 
-> **ข้อควรระวัง:** หากมีการเพิ่มคอลัมน์หรือแก้ไข Schema ให้แก้ทั้งใน `database/init/001_schema.sql` (สำหรับ Docker/Fresh DB) และพิจารณาอัปเดต `ensureSchema()` ใน `backend/src/db.ts` หรือสร้าง Migration script ให้สอดคล้องกัน
+> **ข้อควรระวัง:** หากมีการเพิ่มคอลัมน์หรือแก้ไข Schema ให้แก้ให้สอดคล้องกันทั้งใน `database/init/001_schema.sql`, โฟลเดอร์ `database/migrations/`, `docs/DATABASE.md` และพิจารณาอัปเดต `ensureSchema()` ใน `backend/src/db.ts`
 
 ---
 
@@ -40,12 +43,12 @@
   - `app.ts`: `GET /health` + CORS + Error middleware (`utils/http.ts`)
 - **Business Rules สำคัญ (ห้ามทำพัง):**
   1. **Server-side Pricing (`services/ordersService.ts`, `utils/money.ts`):** คำนวณเบี้ยประกันจาก `plan_premium_tiers` ตามอายุของผู้เอาประกันฝั่ง Server เสมอ (ไม่รับราคาจาก Client) และคำนวณยอดรวมเป็นจำนวนเต็มสตางค์เพื่อป้องกัน floating-point drift
-  2. **Validation (`utils/validation.ts`, `utils/age.ts`):**
-     - `national_id`: เลขบัตรประชาชนไทย 13 หลัก พร้อมตรวจ Checksum (`isValidThaiNationalId`)
+  2. **Validation (`routes/orders.ts`, `utils/validation.ts`, `utils/age.ts`):**
+     - `national_id`: ตัวเลข 13 หลัก (`/^\d{13}$/` บน Route เพื่อให้ทดสอบด้วยเลขสมมติ 13 หลักได้สะดวกตามโจทย์ โดยยังมี helper `isValidThaiNationalId` เตรียมไว้ใน `utils/validation.ts` หากต้องการเปิดตรวจ Checksum ในอนาคต)
      - `phone`: เบอร์โทรไทยขึ้นต้นด้วย `0` ความยาว 9–10 หลัก (`THAI_PHONE_REGEX`)
-     - `date_of_birth`: รูปแบบ `YYYY-MM-DD` และห้ามเป็นวันในอนาคต
-     - ห้าม `plan_id` ซ้ำกันในออเดอร์เดียว และห้าม `national_id` ซ้ำในแผนเดียวกัน
-  3. **PII Masking (`utils/masking.ts`):** Mask ข้อมูลส่วนบุคคล (เช่น เลขบัตรประชาชน) ใน Response ที่ส่งกลับ
+     - `date_of_birth`: รูปแบบ `YYYY-MM-DD` และห้ามเป็นวันในอนาคต (คำนวณอายุเต็มปีตามเวลา `Asia/Bangkok`)
+     - ห้าม `plan_id` ซ้ำกันในออเดอร์เดียว, ห้าม `national_id` ซ้ำในแผนเดียวกัน และหาก `national_id` เดียวกันอยู่หลายแผนในออเดอร์เดียว ข้อมูลชื่อและวันเกิดต้องตรงกัน
+  3. **PII Masking (`utils/masking.ts`):** Mask เลขบัตรประชาชน (`1-xxxx-xxxxx-45-6`), เบอร์โทร (`08x-xxx-5678`) และอีเมล (`s***@example.com`) ใน Response ของ `POST /api/orders` และหน้าตาราง `GET /api/admin/orders` (ส่วน `GET /api/admin/orders/:id` คืนข้อมูลเต็มเพื่อให้เจ้าหน้าที่ตรวจสอบออกกรมธรรม์)
   4. **Tests (`backend/src/__tests__/`):** มีเทส 5 ไฟล์ (27 tests) ครอบคลุม `age`, `masking`, `plans`, `orders`, `adminOrders`
 
 ---

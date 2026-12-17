@@ -9,7 +9,13 @@
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Lucide Icons
 - **Backend:** Node.js, Express, TypeScript, Zod (Validation), `pg` (PostgreSQL Client), Vitest + Supertest
 - **Database:** PostgreSQL 17
-- **Infrastructure & Deployment:** Docker Compose (Local), Vercel (Frontend + Backend Serverless Functions)
+- **Infrastructure & Deployment:** Docker Compose (Local), Vercel (Frontend + Backend Serverless Functions), Supabase / Managed PostgreSQL
+
+### เอกสารสำคัญในโปรเจกต์
+- **[docs/DATABASE.md](docs/DATABASE.md)** — ER Diagram, คำอธิบายความสัมพันธ์ (1:N และ M:N), Junction Tables, Constraints และ Indexes
+- **[ai-log/AI_USAGE.md](ai-log/AI_USAGE.md)** และ **[ai-log/sessions/](ai-log/sessions/)** — สรุปการใช้ AI, ตัวอย่าง Prompt และไฟล์บทสนทนาที่ Export จากเครื่องมือ AI
+- **[AGENTS.md](AGENTS.md)** — คู่มือสถาปัตยกรรมและบริบทสำหรับส่งต่องานให้ทีมพัฒนาและ AI Coding Assistants
+- **[design-system/anc-insurance/MASTER.md](design-system/anc-insurance/MASTER.md)** — Design System, Color Tokens และแนวทาง UI ของระบบ
 
 ---
 
@@ -35,6 +41,7 @@
 anc-test/
 ├── .env.example                          # ตัวอย่าง Environment Variables สำหรับ Docker / Local
 ├── .gitignore                            # ไฟล์ที่ยกเว้นไม่นำขึ้น Git
+├── AGENTS.md                             # คู่มือสถาปัตยกรรมและ Context สำหรับทีมพัฒนา / AI
 ├── docker-compose.yml                    # ตั้งค่า Docker สำหรับ db, backend และ frontend
 ├── README.md                             # เอกสารคู่มือโปรเจกต์
 │
@@ -42,12 +49,12 @@ anc-test/
 │   ├── api/
 │   │   └── index.ts                      # Vercel Serverless Function entry point
 │   ├── src/
-│   │   ├── __tests__/                    # Unit & Integration tests (Vitest)
+│   │   ├── __tests__/                    # Unit & Integration tests (Vitest 27 tests)
 │   │   ├── routes/                       # API routes (plans, orders, adminOrders)
 │   │   ├── services/                     # Business logic & DB queries
-│   │   ├── utils/                        # Validation, age calc, masking, HTTP helpers
+│   │   ├── utils/                        # Validation, age calc, money, masking, HTTP helpers
 │   │   ├── app.ts                        # Express app factory & middleware
-│   │   ├── db.ts                         # PostgreSQL pool & schema helper
+│   │   ├── db.ts                         # PostgreSQL pool (auto-SSL) & schema helper
 │   │   ├── index.ts                      # Local / Docker server entry point
 │   │   └── types.ts                      # Shared TypeScript types
 │   ├── Dockerfile
@@ -66,27 +73,40 @@ anc-test/
 │   │   │   ├── layout.tsx
 │   │   │   └── globals.css
 │   │   ├── components/                   # UI components
-│   │   ├── context/                      # React Context (เช่น Cart / Checkout state)
+│   │   ├── context/                      # React Context (Cart / Checkout state)
 │   │   ├── hooks/                        # Custom hooks
 │   │   ├── lib/                          # API client & utilities
 │   │   └── types/                        # Frontend TypeScript types
+│   ├── AGENTS.md                         # แนวทางสำหรับ Next.js 16
 │   ├── Dockerfile
 │   ├── next.config.ts
 │   ├── package.json
 │   └── tsconfig.json
 │
 ├── database/
-│   └── init/
-│       ├── 001_schema.sql                # สคีมาฐานข้อมูล PostgreSQL
-│       └── 002_seed.sql                  # ข้อมูลเริ่มต้น (Insurers, Coverages, Plans, Tiers)
+│   ├── init/                             # สคริปต์สำหรับ Docker Postgres container init
+│   │   ├── 001_schema.sql                # สคีมาฐานข้อมูล PostgreSQL
+│   │   └── 002_seed.sql                  # ข้อมูลเริ่มต้น (Insurers, Coverages, Plans, Tiers)
+│   └── migrations/                       # Idempotent SQL migrations & seed สำหรับรันผ่าน psql
+│       ├── 001_initial_schema.sql
+│       ├── 002_order_status_timestamps.sql
+│       └── seed.sql
 │
 ├── docs/
+│   ├── DATABASE.md                       # ER Diagram และคำอธิบายการออกแบบฐานข้อมูล
 │   └── screenshots/                      # ภาพหน้าจอทั้ง 4 หน้าสำหรับ README
 │
-└── postman/                              # Postman Collection & Environments
-    ├── anc-insurance.postman_collection.json
-    ├── local.postman_environment.json
-    └── vercel.postman_environment.json
+├── design-system/
+│   └── anc-insurance/                    # Design System, CSS/JSON Tokens และ HTML Preview
+│
+├── postman/                              # Postman Collection & Environments
+│   ├── anc-insurance.postman_collection.json
+│   ├── local.postman_environment.json
+│   └── vercel.postman_environment.json
+│
+└── ai-log/                               # หลักฐานการใช้งาน AI และ Prompt Log
+    ├── AI_USAGE.md                       # สรุปเครื่องมือ, วิธีการ Prompt และการตรวจสอบผลลัพธ์
+    └── sessions/                         # ไฟล์บทสนทนาที่ Export จาก AI sessions
 ```
 
 ---
@@ -119,11 +139,13 @@ docker compose down
 ### วิธีที่ 2: รันแบบ Manual (แยก Frontend และ Backend)
 
 #### 1. เตรียมฐานข้อมูล PostgreSQL
-สร้างฐานข้อมูลชื่อ `insurance_db` และรันไฟล์ SQL ตามลำดับ:
+สร้างฐานข้อมูลชื่อ `insurance_db` และรัน Migration + Seed Data แบบ idempotent ตามลำดับ:
 ```bash
-psql -U postgres -d insurance_db -f database/init/001_schema.sql
-psql -U postgres -d insurance_db -f database/init/002_seed.sql
+psql -U postgres -d insurance_db -f database/migrations/001_initial_schema.sql
+psql -U postgres -d insurance_db -f database/migrations/002_order_status_timestamps.sql
+psql -U postgres -d insurance_db -f database/migrations/seed.sql
 ```
+*(หรือสำหรับฐานข้อมูลใหม่ สามารถรัน `database/init/001_schema.sql` และ `database/init/002_seed.sql` ได้เช่นกัน)*
 
 #### 2. ติดตั้งและรัน Backend
 ```bash
@@ -202,11 +224,12 @@ git push -u origin main
 ```
 
 ### ขั้นตอนที่ 2: เตรียม Managed PostgreSQL
-สร้างฐานข้อมูล PostgreSQL บน Cloud (เช่น **Neon** หรือ **Supabase**) จากนั้นนำเข้าสคีมาและข้อมูลเริ่มต้นด้วยไฟล์:
-1. `database/init/001_schema.sql`
-2. `database/init/002_seed.sql`
+สร้างฐานข้อมูล PostgreSQL บน Cloud (เช่น **Supabase** หรือ **Neon**) จากนั้นนำเข้าสคีมาและข้อมูลเริ่มต้นด้วยไฟล์ใน `database/migrations/` (หรือ `database/init/`):
+1. `database/migrations/001_initial_schema.sql`
+2. `database/migrations/002_order_status_timestamps.sql`
+3. `database/migrations/seed.sql`
 
-เก็บ Connection String (`DATABASE_URL`) ไว้ใช้งานในขั้นตอนถัดไป
+เก็บ Connection String (`DATABASE_URL`) ไว้ใช้งานในขั้นตอนถัดไป (ระบบเปิดใช้ SSL อัตโนมัติเมื่อตรวจพบ URL ของ Supabase หรือ `sslmode=require`)
 
 ### ขั้นตอนที่ 3: Deploy Backend บน Vercel
 1. ไปที่ Vercel Dashboard -> **Add New Project** -> เลือก Git Repo นี้
