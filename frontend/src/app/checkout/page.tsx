@@ -22,7 +22,6 @@ import {
   findMatchedTier,
   formatCurrency,
   getCategoryLabel,
-  isValidThaiNationalId,
   sumCurrency,
   THAI_PHONE_REGEX,
 } from '@/lib/insurance-utils';
@@ -83,7 +82,7 @@ export default function CheckoutPage() {
         const cleanedId = person.national_id.trim();
         const isDuplicateId =
           cleanedId.length > 0 && (idCounts.get(cleanedId) ?? 0) > 1;
-        const isValidIdFormat = isValidThaiNationalId(cleanedId);
+        const isValidIdFormat = /^\d{13}$/.test(cleanedId);
 
         const { age, error: dobError } = calculateCompletedAge(
           person.date_of_birth,
@@ -174,9 +173,6 @@ export default function CheckoutPage() {
         if (!/^\d{13}$/.test(person.national_id.trim())) {
           clientErrors[`${prefix}.national_id`] =
             'เลขบัตรประชาชนต้องเป็นตัวเลข 13 หลัก';
-        } else if (!isValidThaiNationalId(person.national_id.trim())) {
-          clientErrors[`${prefix}.national_id`] =
-            'เลขบัตรประชาชนไม่ถูกต้องตามหลักตรวจสอบ (Check digit)';
         } else if (detail.isDuplicateId) {
           clientErrors[`${prefix}.national_id`] =
             'เลขบัตรประชาชนซ้ำในแผนเดียวกัน';
@@ -306,15 +302,6 @@ export default function CheckoutPage() {
           <AlertTitle>ไม่สามารถทำรายการสั่งซื้อได้</AlertTitle>
           <AlertDescription>
             <p>{submitError}</p>
-            {Object.keys(fieldErrors).length > 0 && (
-              <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs">
-                {Object.entries(fieldErrors).map(([field, msg]) => (
-                  <li key={field}>
-                    <span className="font-mono">{field}</span>: {msg}
-                  </li>
-                ))}
-              </ul>
-            )}
           </AlertDescription>
         </Alert>
       )}

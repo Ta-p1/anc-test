@@ -4,16 +4,13 @@ import { DbPool } from '../db';
 import { createOrder, CreateOrderInput } from '../services/ordersService';
 import { isFutureDate, parseValidDate } from '../utils/age';
 import { asyncHandler, parseOrThrow } from '../utils/http';
-import { isValidThaiNationalId, THAI_PHONE_REGEX } from '../utils/validation';
+import { THAI_PHONE_REGEX } from '../utils/validation';
 
 const insuredPersonSchema = z.object({
   national_id: z
     .string()
     .trim()
-    .regex(/^\d{13}$/, 'national_id must be exactly 13 digits')
-    .refine(isValidThaiNationalId, {
-      message: 'national_id has an invalid Thai ID checksum',
-    }),
+    .regex(/^\d{13}$/, 'national_id must be exactly 13 digits'),
   full_name: z
     .string()
     .trim()

@@ -310,7 +310,7 @@ describe('POST /api/orders', () => {
     );
   });
 
-  it('rejects invalid Thai national_id checksum and non-0 phone prefix with 400', async () => {
+  it('rejects non-13-digit national_id and non-0 phone prefix with 400', async () => {
     const db: DbPool = {
       query: vi.fn(),
       connect: vi.fn(),
@@ -331,7 +331,7 @@ describe('POST /api/orders', () => {
             plan_id: PLAN_ID_1,
             insured_persons: [
               {
-                national_id: '1234567890456', // bad Mod-11 checksum
+                national_id: '1234567890', // not 13 digits
                 full_name: 'สมชาย ใจดี',
                 date_of_birth: '1995-01-15',
               },
